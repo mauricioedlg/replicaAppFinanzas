@@ -32,7 +32,7 @@ export function loadConfig({ env, args = [] } = {}) {
   return {
     debug, secret, sessionDays, port, proxyHops,
     host: env.HOST || (debug ? '127.0.0.1' : '0.0.0.0'),
-    allowedHosts: list('ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver'),
+    allowedHosts: list('ALLOWED_HOSTS', env.RENDER_EXTERNAL_HOSTNAME || 'localhost,127.0.0.1,testserver'),
     csrfTrustedOrigins: list('CSRF_TRUSTED_ORIGINS', `${developmentOrigins},http://localhost:8000,http://127.0.0.1:8000`),
     corsAllowedOrigins: list('CORS_ALLOWED_ORIGINS', developmentOrigins),
     sessionCookieSecure: bool('SESSION_COOKIE_SECURE', !debug),
