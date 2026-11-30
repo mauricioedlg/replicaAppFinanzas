@@ -11,14 +11,14 @@ npm.cmd --prefix backend ci
 npm.cmd --prefix backend run migrate
 ```
 
-La migración crea el esquema cuando la base está vacía y agrega las tablas nuevas a una instalación existente. Si ya migraste esa base con la versión actual, puedes continuar directamente con el despliegue. Reserva `seed:demo` para una base de pruebas, ya que inserta una cuenta y movimientos de ejemplo.
+La migración crea el esquema cuando la base está vacía y agrega las tablas nuevas a una instalación existente. Si ya migraste esa base con la versión actual, puedes continuar directamente con el despliegue. Reserva `seed:demo` para una base de pruebas, ya que inserta una cuenta sin acceso y movimientos de ejemplo.
 
 ## Crear el servicio en Render
 
-Una vez que los cambios estén en Git, elige una de estas formas de crear el Web Service.
+Usa la rama `v2` del repositorio y elige una de estas formas de crear el Web Service.
 
-- **Blueprint.** En Render selecciona **New > Blueprint** y conecta el repositorio. Elige la rama que contiene `render.yaml`, completa `DATABASE_URL` y `NODE_SECRET_KEY` y selecciona **Deploy Blueprint**. El archivo define un Web Service en el plan gratuito. [Configurar un Blueprint en Render](https://render.com/docs/infrastructure-as-code#setup)
-- **Panel de Render.** Selecciona **New > Web Service**, conecta el repositorio y elige **Docker** en **Language**. Deja **Root Directory** vacío para que Render use la raíz del repositorio. Usa `./Dockerfile` y `.` como ruta del Dockerfile y contexto de compilación. Deja **Docker Command** vacío y configura **Health Check Path** como `/api/health/`. Agrega las variables de entorno de la tabla. [Docker en Render](https://render.com/docs/docker) · [Verificaciones de salud](https://render.com/docs/health-checks)
+- **Blueprint.** En Render selecciona **New > Blueprint** y conecta el repositorio. Elige la rama `v2`, completa `DATABASE_URL` y `NODE_SECRET_KEY` y selecciona **Deploy Blueprint**. El archivo define un Web Service en el plan gratuito. [Configurar un Blueprint en Render](https://render.com/docs/infrastructure-as-code#setup)
+- **Panel de Render.** Selecciona **New > Web Service**, conecta el repositorio, selecciona la rama `v2` y elige **Docker** en **Language**. Deja **Root Directory** vacío para que Render use la raíz del repositorio. Usa `./Dockerfile` y `.` como ruta del Dockerfile y contexto de compilación. Deja **Docker Command** vacío y configura **Health Check Path** como `/api/health/`. Agrega las variables de entorno de la tabla. [Docker en Render](https://render.com/docs/docker) · [Verificaciones de salud](https://render.com/docs/health-checks)
 
 Si ya tienes un Web Service de Node.js en Render, puedes conservarlo y cambiar su runtime a Docker en **Settings > Build > Source > Edit**, seleccionando el mismo repositorio. Aplica la configuración del panel indicada arriba. Si conservas el dominio, la base de datos y el valor de `NODE_SECRET_KEY`, las sesiones existentes seguirán vigentes. [Cambiar el runtime de un servicio](https://render.com/docs/native-runtimes#changing-a-services-runtime)
 
@@ -35,8 +35,8 @@ Render proporciona `PORT` y el subdominio `onrender.com`. Si el servicio ya ten�
 
 Abre la URL del servicio en el navegador y verifica que cargue la aplicación. Visita también `/api/health/` en el mismo dominio y confirma que devuelve `{"status":"ok"}`.
 
-- Si usas Resend para enviar códigos de acceso o recuperación, configura `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en el Web Service. `RESEND_REPLY_TO_EMAIL` es opcional. [Configuración de recuperación](RECUPERACION.md)
-- Si usas Stripe en modo de prueba, configura `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` y `STRIPE_WEBHOOK_SECRET` en el Web Service. Si cambia el dominio, actualiza el endpoint de eventos Snapshot a `https://TU-SERVICIO.onrender.com/api/stripe/webhook/` o a su equivalente en tu dominio personalizado. Usa el secreto de firma de ese endpoint. [Configuración de Stripe](STRIPE.md)
+- Si usas Resend para enviar códigos de acceso o recuperación, configura `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en el Web Service. `RESEND_REPLY_TO_EMAIL` es opcional.
+- Si usas Stripe en modo de prueba, configura `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` y `STRIPE_WEBHOOK_SECRET` en el Web Service. Si cambia el dominio, actualiza el endpoint de eventos Snapshot a `https://TU-SERVICIO.onrender.com/api/stripe/webhook/` o a su equivalente en tu dominio personalizado. Usa el secreto de firma de ese endpoint.
 
 Cuando la app y los flujos que uses funcionen en la nueva URL, podrás retirar los servicios antiguos que ya no reciban tráfico.
 
