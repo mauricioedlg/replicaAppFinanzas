@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDownLeft, ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CirclePlus, Eye, EyeOff, House, Leaf, LoaderCircle, LogOut, Menu, Moon, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Sun, TrendingUp, Wallet, X, ArrowLeftRight, AlertCircle } from 'lucide-react';
+import { ArrowDownLeft, ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CirclePlus, Eye, EyeOff, House, LoaderCircle, LogOut, Menu, Moon, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Sun, TrendingUp, Wallet, X, ArrowLeftRight, AlertCircle } from 'lucide-react';
 import { api, initializeSession, SESSION_EXPIRED_EVENT } from './api';
 import { CardManager, decimalUnits, StripeFundsModal, WithdrawalModal } from './Payments';
 import { stockLogoFiles } from './stockLogos';
@@ -397,7 +397,13 @@ function Dashboard({ data, navigate, openFunds, openWithdrawal, openTrade }) {
     </div>
     <div className="stats-grid"><Stat icon={BriefcaseBusiness} label="Valor del portafolio" value={money(summary.portfolio_value)} detail={`${summary.assets_count} ${Number(summary.assets_count) === 1 ? 'activo en tu portafolio' : 'activos en tu portafolio'}`} /><Stat icon={Wallet} label="Disponible para invertir" value={money(summary.cash_balance)} detail="Tu próxima oportunidad empieza aquí" /><Stat icon={TrendingUp} label="Rendimiento acumulado" value={money(summary.profit)} detail={<><Change value={summary.profit_percent} plain /> sobre el capital invertido</>} positive={Number(summary.profit) >= 0} /></div>
     <section className="card market-section"><div className="card-header"><div><h2>Un vistazo al mercado</h2><p>Grandes nombres. Nuevas posibilidades.</p></div><button className="text-button" onClick={() => navigate('invertir')}>Explorar mercado <ArrowRight size={15} /></button></div><div className="market-grid">{market.slice(0, 4).map((stock) => <button className="market-stock" key={stock.id} onClick={() => openTrade(stock)}><div className="market-stock-heading"><StockMark stock={stock} /><span><strong>{stock.nombre}</strong><small>{stock.symbol}</small></span><ArrowUpRight className="market-stock-arrow" size={17} /></div><div className="market-stock-bottom"><strong>{money(stock.precio)}</strong><Change value={stock.cambio_porcentual} plain /></div></button>)}</div><div className="market-footnote"><span className="status-dot" /> Precios de ejemplo · Operaciones simuladas · MXN</div></section>
-    <div className="dashboard-bottom"><section className="card activity-card"><div className="card-header"><h2>Últimos movimientos</h2><button className="text-button" onClick={() => navigate('transacciones')}>Ver todos <ArrowRight size={15} /></button></div><TransactionList transactions={recent.slice(0, 4)} compact /></section><aside className="growth-note"><span className="growth-note-icon"><Leaf size={25} /></span><span className="eyebrow">PASO A PASO, MÁS LEJOS</span><h2>Las grandes metas<br />empiezan en pequeño.</h2><p>Explora, aprende y encuentra tu manera de invertir. El mejor plan es el que entiendes.</p><button className="text-button" onClick={() => navigate('invertir')}>Da el siguiente paso <ArrowUpRight size={16} /></button><div className="growth-circles" aria-hidden="true"><i /><i /><i /></div></aside></div>
+    <section className="card activity-card">
+      <div className="card-header">
+        <h2>Últimos movimientos</h2>
+        <button className="text-button" onClick={() => navigate('transacciones')}>Ver todos <ArrowRight size={15} /></button>
+      </div>
+      <TransactionList transactions={recent.slice(0, 4)} compact />
+    </section>
   </>;
 }
 
