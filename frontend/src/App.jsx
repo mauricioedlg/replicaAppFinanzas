@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDownLeft, ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CirclePlus, Eye, EyeOff, House, LoaderCircle, LogOut, Menu, Moon, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Sun, TrendingUp, Wallet, X, ArrowLeftRight, AlertCircle } from 'lucide-react';
+import { ArrowDownLeft, ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, BriefcaseBusiness, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CirclePlus, Eye, EyeOff, House, LoaderCircle, LogOut, Menu, Search, Settings2, ShieldCheck, SlidersHorizontal, TrendingUp, Wallet, X, ArrowLeftRight, AlertCircle } from 'lucide-react';
 import { api, initializeSession, SESSION_EXPIRED_EVENT } from './api';
 import { CardManager, decimalUnits, StripeFundsModal, WithdrawalModal } from './Payments';
 import { stockLogoFiles } from './stockLogos';
@@ -450,7 +450,7 @@ function Transactions({ transactions }) {
 }
 
 function Settings({ user, onSave, onLogout }) {
-  const [form, setForm] = useState({ nombre: user.nombre, email: user.email, telefono: user.telefono || '', notifications: user.notifications, dark_mode: user.dark_mode });
+  const [form, setForm] = useState({ nombre: user.nombre, email: user.email, telefono: user.telefono || '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -463,7 +463,61 @@ function Settings({ user, onSave, onLogout }) {
     catch (failure) { setError(failure.message); }
     finally { setBusy(false); }
   }
-  return <><div className="page-heading"><div><span className="eyebrow">TU ESPACIO, A TU MANERA</span><h1>Configuración<span className="heading-dot">.</span></h1><p>Los detalles que hacen que App Finanzas Mauricio sea tuyo.</p></div></div><form className="settings-layout" onSubmit={save}><section className="card profile-card"><div className="card-header"><h2>Información personal</h2><span className="profile-avatar">{initials(user.nombre)}</span></div><p className="muted">Mantén tus datos actualizados.</p><div className="settings-fields"><label>Nombre completo<input name="nombre" value={form.nombre} onChange={update} autoComplete="name" maxLength={150} required /></label><label>Nombre de usuario<input value={user.username} disabled autoComplete="username" /><small>Tu identificador de acceso.</small></label><label>Correo electrónico<input type="email" name="email" value={form.email} onChange={update} autoComplete="email" required /></label><label>Teléfono<input type="tel" name="telefono" value={form.telefono} onChange={update} autoComplete="tel" maxLength={25} /></label></div><ErrorNotice message={error} /><div className="settings-save"><button className="button button-primary" disabled={busy}>{busy ? <LoaderCircle className="spin" size={17} /> : <Check size={17} />} Guardar cambios</button>{saved && <span className="saved-message" role="status"><Check size={16} /> Cambios guardados</span>}</div></section><div className="settings-side"><section className="card preferences-card"><h2>Preferencias</h2><div className="preference-row"><span className="preference-icon"><Moon size={19} /></span><div><strong>Tema oscuro</strong><p>Una vista más suave por la noche.</p></div><button className={`toggle ${form.dark_mode ? 'active' : ''}`} role="switch" aria-checked={Boolean(form.dark_mode)} aria-label="Tema oscuro" type="button" onClick={() => { setForm({ ...form, dark_mode: !form.dark_mode }); setSaved(false); }}><span /></button></div><div className="preference-row"><span className="preference-icon"><Sparkles size={19} /></span><div><strong>Notificaciones</strong><p>Guardar mi preferencia de avisos.</p></div><button className={`toggle ${form.notifications ? 'active' : ''}`} role="switch" aria-checked={Boolean(form.notifications)} aria-label="Notificaciones" type="button" onClick={() => { setForm({ ...form, notifications: !form.notifications }); setSaved(false); }}><span /></button></div><p className="preference-footnote">Aplica tus preferencias con «Guardar cambios». La preferencia de avisos no activa correos ni notificaciones del navegador.</p></section><section className="card session-card"><ShieldCheck size={25} /><h2>Una sesión personal</h2><p className="muted">Tus inversiones y movimientos solo están disponibles en tu cuenta.</p><button type="button" className="text-button logout-text" onClick={onLogout}><LogOut size={16} /> Cerrar sesión</button></section></div></form><CardManager user={user} Modal={Modal} /></>;
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">TU ESPACIO, A TU MANERA</span>
+          <h1>Configuración<span className="heading-dot">.</span></h1>
+          <p>Los detalles que hacen que App Finanzas Mauricio sea tuyo.</p>
+        </div>
+      </div>
+      <form className="settings-layout" onSubmit={save}>
+        <section className="card profile-card">
+          <div className="card-header">
+            <h2>Información personal</h2>
+            <span className="profile-avatar">{initials(user.nombre)}</span>
+          </div>
+          <p className="muted">Mantén tus datos actualizados.</p>
+          <div className="settings-fields">
+            <label>
+              Nombre completo
+              <input name="nombre" value={form.nombre} onChange={update} autoComplete="name" maxLength={150} required />
+            </label>
+            <label>
+              Nombre de usuario
+              <input value={user.username} disabled autoComplete="username" />
+              <small>Tu identificador de acceso.</small>
+            </label>
+            <label>
+              Correo electrónico
+              <input type="email" name="email" value={form.email} onChange={update} autoComplete="email" required />
+            </label>
+            <label>
+              Teléfono
+              <input type="tel" name="telefono" value={form.telefono} onChange={update} autoComplete="tel" maxLength={25} />
+            </label>
+          </div>
+          <ErrorNotice message={error} />
+          <div className="settings-save">
+            <button className="button button-primary" disabled={busy}>
+              {busy ? <LoaderCircle className="spin" size={17} /> : <Check size={17} />} Guardar cambios
+            </button>
+            {saved && <span className="saved-message" role="status"><Check size={16} /> Cambios guardados</span>}
+          </div>
+        </section>
+        <section className="card session-card">
+          <ShieldCheck size={25} />
+          <h2>Una sesión personal</h2>
+          <p className="muted">Tus inversiones y movimientos solo están disponibles en tu cuenta.</p>
+          <button type="button" className="text-button logout-text" onClick={onLogout}>
+            <LogOut size={16} /> Cerrar sesión
+          </button>
+        </section>
+      </form>
+      <CardManager user={user} Modal={Modal} />
+    </>
+  );
 }
 
 function Modal({ title, subtitle, children, onClose, busy }) {
@@ -634,5 +688,5 @@ export default function App() {
   if (initError) return <div className="boot-screen"><Logo dark /><div className="connection-error"><h1>Tu espacio te espera.</h1><p>Necesitamos conectar con el servidor para continuar.</p><ErrorNotice message={initError} /><button className="button button-primary" onClick={initialize}>Volver a conectar <ArrowRight size={17} /></button></div></div>;
   if (!user) return <AuthScreen onLogin={finishLogin} notice={authNotice} />;
 
-  return <div className="app-layout"><a href="#main-content" className="skip-link" onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Saltar al contenido</a><Sidebar user={user} page={page} navigate={navigate} onLogout={logout} isOpen={menu} onClose={() => setMenu(false)} /><div className="main-shell"><header className="topbar"><div className="topbar-location"><button className="icon-button menu-button" onClick={() => setMenu(true)} aria-label="Abrir menú de navegación"><Menu size={22} /></button><span className="topbar-home">Mi espacio</span><ChevronRight size={13} /><strong>{NAV.find((item) => item.id === page)?.title}</strong></div><div className="topbar-right"><span className="simulation-badge"><span /> Mercado simulado</span><span className="topbar-divider" /><button className="topbar-profile" onClick={() => navigate('configuracion')} aria-label="Ver configuración de mi cuenta"><span className="topbar-avatar">{initials(user.nombre)}</span><span>{(user.nombre || user.username).split(' ')[0]} <ChevronDown size={13} /></span></button></div></header><main id="main-content" className="main-content" tabIndex="-1"><ErrorNotice message={error} onRetry={() => refresh().catch(() => {})} />{!data && loading ? <Loading label="Ponemos tus números en perspectiva…" /> : data ? <div className={loading ? 'content-refreshing' : ''} aria-busy={loading}>{page === 'inicio' && <Dashboard data={{ ...data, user }} navigate={navigate} openFunds={() => setModal({ type: 'funds' })} openWithdrawal={() => setModal({ type: 'withdrawal' })} openTrade={(stock) => setModal({ type: 'trade', stock })} />}{page === 'portafolio' && <Portfolio data={data} navigate={navigate} openTrade={(stock, side) => setModal({ type: 'trade', stock, side })} />}{page === 'invertir' && <Market stocks={stocks} balance={data.summary.cash_balance} openTrade={(stock) => setModal({ type: 'trade', stock })} />}{page === 'transacciones' && <Transactions transactions={transactions} />}{page === 'configuracion' && <Settings user={user} onSave={(updated) => { setUser(updated); setToast('Tu perfil y preferencias se guardaron.'); }} onLogout={logout} />}</div> : !error ? <Loading /> : null}<footer className="app-footer"><span>App Finanzas Mauricio <span>Invierte en entender tu futuro.</span></span><span><ShieldCheck size={13} /> Entorno simulado · Sin dinero real</span></footer></main></div>{toast && <div className="toast" role="status"><span><Check size={17} /></span>{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Cerrar aviso"><X size={16} /></button></div>}{logoutBusy && <div className="logout-overlay" role="status"><LoaderCircle size={22} className="spin" /> Cerrando sesión…</div>}{modal?.type === 'trade' && data && <TradeModal stock={modal.stock} initialSide={modal.side || 'buy'} holding={data.holdings.find((holding) => holding.stock.id === modal.stock.id)} balance={data.summary.cash_balance} onClose={closeModal} onComplete={complete} />}{modal?.type === 'funds' && data && <StripeFundsModal userId={user.id} balance={data.summary.cash_balance} Modal={Modal} onClose={closeModal} onComplete={complete} onManageCards={() => { setModal(null); navigate('configuracion'); }} />}{modal?.type === 'withdrawal' && data && <WithdrawalModal userId={user.id} Modal={Modal} onClose={closeModal} onComplete={() => refresh().catch(() => {})} onAddFunds={() => setModal({ type: 'funds' })} onViewTransactions={() => { closeModal(); navigate('transacciones'); }} />}</div>;
+  return <div className="app-layout"><a href="#main-content" className="skip-link" onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Saltar al contenido</a><Sidebar user={user} page={page} navigate={navigate} onLogout={logout} isOpen={menu} onClose={() => setMenu(false)} /><div className="main-shell"><header className="topbar"><div className="topbar-location"><button className="icon-button menu-button" onClick={() => setMenu(true)} aria-label="Abrir menú de navegación"><Menu size={22} /></button><span className="topbar-home">Mi espacio</span><ChevronRight size={13} /><strong>{NAV.find((item) => item.id === page)?.title}</strong></div><div className="topbar-right"><span className="simulation-badge"><span /> Mercado simulado</span><span className="topbar-divider" /><button className="topbar-profile" onClick={() => navigate('configuracion')} aria-label="Ver configuración de mi cuenta"><span className="topbar-avatar">{initials(user.nombre)}</span><span>{(user.nombre || user.username).split(' ')[0]} <ChevronDown size={13} /></span></button></div></header><main id="main-content" className="main-content" tabIndex="-1"><ErrorNotice message={error} onRetry={() => refresh().catch(() => {})} />{!data && loading ? <Loading label="Ponemos tus números en perspectiva…" /> : data ? <div className={loading ? 'content-refreshing' : ''} aria-busy={loading}>{page === 'inicio' && <Dashboard data={{ ...data, user }} navigate={navigate} openFunds={() => setModal({ type: 'funds' })} openWithdrawal={() => setModal({ type: 'withdrawal' })} openTrade={(stock) => setModal({ type: 'trade', stock })} />}{page === 'portafolio' && <Portfolio data={data} navigate={navigate} openTrade={(stock, side) => setModal({ type: 'trade', stock, side })} />}{page === 'invertir' && <Market stocks={stocks} balance={data.summary.cash_balance} openTrade={(stock) => setModal({ type: 'trade', stock })} />}{page === 'transacciones' && <Transactions transactions={transactions} />}{page === 'configuracion' && <Settings user={user} onSave={(updated) => { setUser(updated); setToast('Tu perfil se guardó.'); }} onLogout={logout} />}</div> : !error ? <Loading /> : null}<footer className="app-footer"><span>App Finanzas Mauricio <span>Invierte en entender tu futuro.</span></span><span><ShieldCheck size={13} /> Entorno simulado · Sin dinero real</span></footer></main></div>{toast && <div className="toast" role="status"><span><Check size={17} /></span>{toast}<button className="icon-button" onClick={() => setToast('')} aria-label="Cerrar aviso"><X size={16} /></button></div>}{logoutBusy && <div className="logout-overlay" role="status"><LoaderCircle size={22} className="spin" /> Cerrando sesión…</div>}{modal?.type === 'trade' && data && <TradeModal stock={modal.stock} initialSide={modal.side || 'buy'} holding={data.holdings.find((holding) => holding.stock.id === modal.stock.id)} balance={data.summary.cash_balance} onClose={closeModal} onComplete={complete} />}{modal?.type === 'funds' && data && <StripeFundsModal userId={user.id} balance={data.summary.cash_balance} Modal={Modal} onClose={closeModal} onComplete={complete} onManageCards={() => { setModal(null); navigate('configuracion'); }} />}{modal?.type === 'withdrawal' && data && <WithdrawalModal userId={user.id} Modal={Modal} onClose={closeModal} onComplete={() => refresh().catch(() => {})} onAddFunds={() => setModal({ type: 'funds' })} onViewTransactions={() => { closeModal(); navigate('transacciones'); }} />}</div>;
 }
